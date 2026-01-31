@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一朵自驱力 - 生日统计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255,255,255,0.3);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .hint {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn.secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-box .number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .birthday-section {
+            margin-bottom: 30px;
+        }
+        
+        .birthday-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .birthday-list {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .birthday-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .birthday-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .birthday-item.today {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .birthday-item.upcoming {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffbc1f 100%);
+            font-weight: bold;
+        }
+        
+        .birthday-info {
+            flex: 1;
+        }
+        
+        .birthday-name {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .birthday-date {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .birthday-badge {
+            padding: 5px 12px;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .birthday-item.today .birthday-badge {
+            background: white;
+            color: #ff6b6b;
+        }
+        
+        .birthday-item.upcoming .birthday-badge {
+            background: white;
+            color: #ffa500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .delete-btn:hover {
+            background: #ee5a52;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.6em;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎂 一朵自驱力 - 生日统计</h1>
+            <p>记录每一个重要的日子</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('submit')">📝 填写生日</button>
+            <button class="tab" onclick="switchTab('manage')">📊 管理统计</button>
+        </div>
+        
+        <div class="content">
+            <!-- 填写生日页面 -->
+            <div id="submitTab" class="tab-content active">
+                <h2 style="color: #667eea; margin-bottom: 20px;">填写您和孩子的生日信息</h2>
+                
+                <div id="submitSuccess" class="success-message" style="display: none;">
+                    ✓ 提交成功！感谢您的填写。
+                </div>
+                
+                <form id="birthdayForm">
+                    <div class="form-group">
+                        <label>您的昵称 *</label>
+                        <input type="text" id="parentName" placeholder="请输入您的昵称" required />
+                        <div class="hint">例如：张妈妈、李爸爸</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>您的生日 *</label>
+                        <input type="date" id="parentBirthday" required />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>孩子昵称</label>
+                        <input type="text" id="childName" placeholder="请输入孩子的昵称（选填）" />
+                        <div class="hint">如不填写孩子信息，可留空</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>孩子生日</label>
+                        <input type="date" id="childBirthday" />
+                    </div>
+                    
+                    <button type="submit" class="btn">提交</button>
+                </form>
+            </div>
+            
+            <!-- 管理统计页面 -->
+            <div id="manageTab" class="tab-content">
+                <h2 style="color: #667eea; margin-bottom: 20px;">生日统计与管理</h2>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="number" id="totalPeople">0</div>
+                        <div class="label">总人数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" id="todayCount">0</div>
+                        <div class="label">今日生日</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" id="upcomingCount">0</div>
+                        <div class="label">近7日生日</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn" onclick="exportData()">📥 导出Excel</button>
+                    <button class="btn secondary" onclick="clearAllData()">🗑️ 清空所有数据</button>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 搜索姓名..." oninput="filterBirthdays()" />
+                </div>
+                
+                <!-- 今日生日 -->
+                <div class="birthday-section" id="todaySection">
+                    <h3>🎉 今日生日</h3>
+                    <div class="birthday-list" id="todayList">
+                        <div class="empty-state">今天没有人过生日</div>
+                    </div>
+                </div>
+                
+                <!-- 近期生日 -->
+                <div class="birthday-section" id="upcomingSection">
+                    <h3>📅 近7天生日</h3>
+                    <div class="birthday-list" id="upcomingList">
+                        <div class="empty-state">近期没有生日</div>
+                    </div>
+                </div>
+                
+                <!-- 所有生日 -->
+                <div class="birthday-section" id="allSection">
+                    <h3>📋 所有生日记录</h3>
+                    <div class="birthday-list" id="allList">
+                        <div class="empty-state">暂无数据</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let birthdayData = [];
+        
+        // 初始化
+        async function init() {
+            await loadData();
+            renderManagePage();
+        }
+        
+        // 从云端存储加载数据
+        async function loadData() {
+            try {
+                const result = await window.storage.get('birthday-records', true);
+                if (result && result.value) {
+                    birthdayData = JSON.parse(result.value);
+                }
+            } catch (error) {
+                console.log('首次加载，暂无数据');
+                birthdayData = [];
+            }
+        }
+        
+        // 保存数据到云端存储（所有人共享）
+        async function saveData() {
+            try {
+                await window.storage.set('birthday-records', JSON.stringify(birthdayData), true);
+                return true;
+            } catch (error) {
+                console.error('保存失败:', error);
+                alert('保存失败，请重试');
+                return false;
+            }
+        }
+        
+        // 切换标签页
+        function switchTab(tabName) {
+            // 更新标签按钮状态
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // 显示对应内容
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            if (tabName === 'submit') {
+                document.getElementById('submitTab').classList.add('active');
+            } else {
+                document.getElementById('manageTab').classList.add('active');
+                renderManagePage();
+            }
+        }
+        
+        // 提交表单
+        document.getElementById('birthdayForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const parentName = document.getElementById('parentName').value.trim();
+            const parentBirthday = document.getElementById('parentBirthday').value;
+            const childName = document.getElementById('childName').value.trim();
+            const childBirthday = document.getElementById('childBirthday').value;
+            
+            if (!parentName || !parentBirthday) {
+                alert('请填写您的昵称和生日！');
+                return;
+            }
+            
+            // 添加家长生日
+            birthdayData.push({
+                id: Date.now() + '-parent',
+                name: parentName,
+                birthday: parentBirthday,
+                type: '家长',
+                submitTime: new Date().toISOString()
+            });
+            
+            // 如果填写了孩子信息，也添加
+            if (childName && childBirthday) {
+                birthdayData.push({
+                    id: Date.now() + '-child',
+                    name: childName,
+                    birthday: childBirthday,
+                    type: '孩子',
+                    submitTime: new Date().toISOString()
+                });
+            }
+            
+            // 保存到云端
+            const saved = await saveData();
+            
+            if (saved) {
+                // 显示成功消息
+                document.getElementById('submitSuccess').style.display = 'block';
+                
+                // 清空表单
+                document.getElementById('birthdayForm').reset();
+                
+                // 3秒后隐藏成功消息
+                setTimeout(() => {
+                    document.getElementById('submitSuccess').style.display = 'none';
+                }, 3000);
+            }
+        });
+        
+        // 渲染管理页面
+        function renderManagePage() {
+            const today = new Date();
+            const todayStr = formatDate(today);
+            
+            let todayBirthdays = [];
+            let upcomingBirthdays = [];
+            let allBirthdays = [...birthdayData];
+            
+            // 分类生日
+            birthdayData.forEach(person => {
+                const birthdayThisYear = getBirthdayThisYear(person.birthday);
+                const daysUntil = getDaysUntil(birthdayThisYear);
+                
+                if (daysUntil === 0) {
+                    todayBirthdays.push(person);
+                } else if (daysUntil > 0 && daysUntil <= 7) {
+                    upcomingBirthdays.push({ ...person, daysUntil });
+                }
+            });
+            
+            // 按日期排序
+            upcomingBirthdays.sort((a, b) => a.daysUntil - b.daysUntil);
+            allBirthdays.sort((a, b) => {
+                const dateA = new Date(getBirthdayThisYear(a.birthday));
+                const dateB = new Date(getBirthdayThisYear(b.birthday));
+                return dateA - dateB;
+            });
+            
+            // 更新统计
+            document.getElementById('totalPeople').textContent = birthdayData.length;
+            document.getElementById('todayCount').textContent = todayBirthdays.length;
+            document.getElementById('upcomingCount').textContent = upcomingBirthdays.length;
+            
+            // 渲染列表
+            renderBirthdayList('todayList', todayBirthdays, 'today');
+            renderBirthdayList('upcomingList', upcomingBirthdays, 'upcoming');
+            renderBirthdayList('allList', allBirthdays, 'all');
+        }
+        
+        // 渲染生日列表
+        function renderBirthdayList(listId, birthdays, type) {
+            const list = document.getElementById(listId);
+            
+            if (birthdays.length === 0) {
+                list.innerHTML = '<div class="empty-state">暂无数据</div>';
+                return;
+            }
+            
+            list.innerHTML = birthdays.map(person => {
+                const birthdayThisYear = getBirthdayThisYear(person.birthday);
+                const monthDay = formatMonthDay(person.birthday);
+                const age = calculateAge(person.birthday);
+                const daysUntil = getDaysUntil(birthdayThisYear);
+                
+                let badge = '';
+                if (type === 'today') {
+                    badge = '🎂 今天';
+                } else if (type === 'upcoming') {
+                    badge = `还有${person.daysUntil}天`;
+                } else {
+                    badge = person.type;
+                }
+                
+                return `
+                    <div class="birthday-item ${type}">
+                        <div class="birthday-info">
+                            <div class="birthday-name">${person.name}</div>
+                            <div class="birthday-date">${monthDay} (${age}岁)</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="birthday-badge">${badge}</div>
+                            <button class="delete-btn" onclick="deleteBirthday('${person.id}')">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 删除生日记录
+        async function deleteBirthday(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+            
+            birthdayData = birthdayData.filter(person => person.id !== id);
+            await saveData();
+            renderManagePage();
+        }
+        
+        // 搜索过滤
+        function filterBirthdays() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                renderManagePage();
+                return;
+            }
+            
+            const filtered = birthdayData.filter(person => 
+                person.name.toLowerCase().includes(searchTerm)
+            );
+            
+            renderBirthdayList('allList', filtered, 'all');
+        }
+        
+        // 清空所有数据
+        async function clearAllData() {
+            if (!confirm('确定要清空所有生日数据吗？此操作不可恢复！')) return;
+            
+            birthdayData = [];
+            await saveData();
+            renderManagePage();
+            alert('已清空所有数据');
+        }
+        
+        // 导出数据为CSV（可在Excel打开）
+        function exportData() {
+            if (birthdayData.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+            
+            // CSV表头
+            let csv = '姓名,生日,年龄,类型,提交时间\n';
+            
+            // 添加数据行
+            birthdayData.forEach(person => {
+                const age = calculateAge(person.birthday);
+                const submitTime = new Date(person.submitTime).toLocaleString('zh-CN');
+                csv += `${person.name},${person.birthday},${age},${person.type},${submitTime}\n`;
+            });
+            
+            // 创建Blob并下载
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `生日统计_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // 工具函数：获取今年的生日日期
+        function getBirthdayThisYear(birthday) {
+            const today = new Date();
+            const birthDate = new Date(birthday);
+            const thisYearBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            
+            // 如果今年的生日已过，返回明年的生日
+            if (thisYearBirthday < today) {
+                return new Date(today.getFullYear() + 1, birthDate.getMonth(), birthDate.getDate());
+            }
+            
+            return thisYearBirthday;
+        }
+        
+        // 工具函数：计算距离生日还有多少天
+        function getDaysUntil(date) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            date.setHours(0, 0, 0, 0);
+            
+            const diff = date - today;
+            return Math.floor(diff / (1000 * 60 * 60 * 24));
+        }
+        
+        // 工具函数：计算年龄
+        function calculateAge(birthday) {
+            const today = new Date();
+            const birthDate = new Date(birthday);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            return age;
+        }
+        
+        // 工具函数：格式化日期（YYYY-MM-DD）
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // 工具函数：格式化月日（MM月DD日）
+        function formatMonthDay(birthday) {
+            const date = new Date(birthday);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}月${day}日`;
+        }
+        
+        // 页面加载时初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
